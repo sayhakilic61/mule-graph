@@ -1,0 +1,40 @@
+# MULE-GRAPH — güvenlik öncelikli compose
+#
+# TASARIM KURALLARI (sunucuda çakışma / DNS kesintisi OLMASIN diye):
+#   * Yalnızca DASHBOARD host'a açılır  ->  ${HOST_PORT:-8093}:8000
+#   * network_mode: host YOK. Ayrı, izole bir bridge ağı kullanılır.
+#   * Ağ subnet'i NAS incelemesiyle boş olduğu DOĞRULANMIŞ bir bloğa sabitlenir
+#     (172.30.0.0/24) -> mevcut container ağlarınla, k3s (10.42.x), LAN (192.168.10.x)
+#     ve scam-shield (172.29.x) ile çakışma imkânsız.
+#   * İsimler "mule-graph-*" öneki -> mevcut container'larla ad çakışması olmaz.
+#   * Tek container (akış/redis yok) -> yüzey minimum. DNS (53) portuna dokunulmaz.
+#   * Bellek/CPU limitleri -> 30+ container yanında NAS'ı aç bırakmaz.
+
+services:
+  mule-graph-api:
+    build:
+      context: ./api
+    container_name: mule-graph-api
+    ports:
+      # SADECE bu satır host'a port açar. Doluysa .env'de HOST_PORT değiştir.
+      - "${HOST_PORT:-8093}:8000"
+    networks:
+      - mule-graph-net
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.75
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8000/api/health').status==200 else sys.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  mule-graph-net:
+    driver: bridge
+    name: mule-graph-net
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1

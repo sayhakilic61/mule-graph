@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mule-Graph · Para Katırı Ağı Tespiti</title>
+<style>
+  :root {
+    --bg:#eef1f6; --panel:#fff; --panel-2:#f6f8fb; --line:#e4e9f1; --line-strong:#d6dde8;
+    --text:#16202e; --muted:#5c6b80; --faint:#8794a5; --accent:#2563eb; --bankB:#7c3aed;
+    --clean:#15803d; --clean-bg:#e9f6ee; --clean-bd:#bfe3cc;
+    --watch:#b45309; --watch-bg:#fdf2e1; --watch-bd:#f3d9ac;
+    --mule:#c02626;  --mule-bg:#fdecec;  --mule-bd:#f3c4c4;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:0 1px 2px rgba(16,32,46,.04),0 6px 20px rgba(16,32,46,.05);
+  }
+  *{box-sizing:border-box;} html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px;}
+  header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;}
+  .head-inner{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;}
+  .logo{display:flex;align-items:center;gap:11px;}
+  .mark{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 2px 6px rgba(37,99,235,.35);}
+  .logo b{font-family:var(--mono);font-size:16px;letter-spacing:-.3px;}
+  .logo small{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-left:2px;}
+  .status{margin-left:auto;display:flex;gap:16px;font-family:var(--mono);font-size:11px;color:var(--muted);}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;background:var(--line-strong);}
+  .dot.on{background:var(--clean);box-shadow:0 0 0 3px var(--clean-bg);}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .lede{padding:30px 0 6px;max-width:780px;}
+  .lede h1{font-size:23px;margin:0 0 10px;font-weight:680;letter-spacing:-.5px;line-height:1.25;}
+  .lede p{color:var(--muted);margin:0;font-size:14.5px;}
+  .lede b{color:var(--text);font-weight:650;}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-top:24px;align-items:start;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);}
+  .card h2{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--faint);margin:0 0 14px;font-weight:600;font-family:var(--mono);}
+  .scn{width:100%;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:9px;cursor:pointer;color:var(--text);transition:border-color .15s,background .15s;display:block;}
+  .scn:hover{border-color:var(--accent);background:#fff;}
+  .scn.active{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+  .scn .t{font-weight:620;font-size:13.5px;}
+  .scn .s{color:var(--muted);font-size:11.5px;margin-top:2px;}
+  .legend{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;}
+  .lg{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+  .svgwrap{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);overflow:hidden;}
+  svg{width:100%;height:auto;display:block;}
+  .node-lbl{font-family:var(--mono);font-size:12px;fill:var(--text);}
+  .edge{stroke:#b6c2d2;stroke-width:1.6;}
+  .nodecircle{cursor:pointer;transition:stroke-width .1s;}
+  .nodecircle:hover{stroke-width:4;}
+  .ringbadge{margin-top:12px;font-family:var(--mono);font-size:11.5px;color:var(--mule);background:var(--mule-bg);border:1px solid var(--mule-bd);border-radius:8px;padding:8px 11px;}
+  .detail{margin-top:16px;}
+  .detail .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .detail .aid{font-family:var(--mono);font-weight:700;font-size:15px;}
+  .band-pill{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.5px;padding:4px 12px;border-radius:20px;}
+  .pill-TEMİZ{background:var(--clean-bg);color:var(--clean);border:1px solid var(--clean-bd);}
+  .pill-İZLE{background:var(--watch-bg);color:var(--watch);border:1px solid var(--watch-bd);}
+  .pill-KATIR{background:var(--mule-bg);color:var(--mule);border:1px solid var(--mule-bd);}
+  .sig{margin-bottom:11px;}
+  .sig-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .sig-top .lbl{font-weight:620;font-size:13px;}
+  .sig-top .pts{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:600;}
+  .sig-bar{height:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;margin-top:6px;overflow:hidden;}
+  .sig-bar>i{display:block;height:100%;border-radius:4px;}
+  .sig .det{color:var(--muted);font-size:11.5px;margin-top:5px;}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 10px;font-family:var(--mono);}
+  .btn{width:100%;margin-top:4px;background:var(--accent);color:#fff;border:none;border-radius:9px;padding:11px;font-weight:650;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(37,99,235,.28);}
+  .btn:hover{filter:brightness(1.06);}
+  .fed{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+  @media(max-width:560px){.fed{grid-template-columns:1fr;}}
+  .fedcol{border:1px solid var(--line);border-radius:10px;padding:13px;background:var(--panel-2);}
+  .fedcol h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);font-family:var(--mono);}
+  .chip{display:inline-block;font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:16px;margin:3px 4px 0 0;}
+  .chip.none{color:var(--muted);background:#eef1f5;}
+  .chip.hit{color:var(--mule);background:var(--mule-bg);border:1px solid var(--mule-bd);font-weight:700;}
+  .catch{margin-top:14px;background:var(--mule-bg);border:1px solid var(--mule-bd);border-radius:10px;padding:13px 15px;color:var(--text);font-size:13.5px;}
+  .catch b{color:var(--mule);}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="logo"><div class="mark">🕸</div><b>Mule-Graph</b><small>Para Katırı Ağı Tespiti</small></div>
+    <div class="status"><span><span class="dot" id="d-api"></span>API</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="lede">
+    <p class="eyebrow">Ağ-seviyesi tespit · grafik analizi</p>
+    <h1>Katır ağı tek hesaba bakılarak yakalanmaz — ilişkilere bakmak gerekir.</h1>
+    <p>Kural tabanlı sistemler kördür çünkü katır hesapları KYC'den geçmiş, tek tek "normal" görünür. Bu motor <b>ağ-seviyesinde</b> çalışır: fan-in/fan-out, dairesel transfer, geçiş hesabı (pass-through). Ve yapısal problemi ele alır — <b style="color:var(--bankB)">bankalar-arası körlük</b>: bir bankanın katır tespiti, alıcı bankaya gizlilik-korumalı <b>federated sinyalle</b> taşınır.</p>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Senaryolar</h2>
+        <div id="scenarios"></div>
+        <div class="legend">
+          <div><span class="lg" style="background:var(--clean)"></span>Temiz &nbsp;<span class="lg" style="background:var(--watch)"></span>İzle &nbsp;<span class="lg" style="background:var(--mule)"></span>Katır</div>
+          <div><span class="lg" style="background:#fff;border:2px solid var(--accent)"></span>Bank-A &nbsp;<span class="lg" style="background:#fff;border:2px solid var(--bankB)"></span>Bank-B</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;" id="detailcard">
+        <h2>Hesap incelemesi</h2>
+        <div id="detail"><div class="empty">Grafikten bir düğüme tıkla → gerekçe burada.</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2 id="gtitle">Ağ grafiği</h2>
+        <div class="svgwrap"><svg id="graph" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#b6c2d2"/></marker></defs>
+          <g id="edges"></g><g id="nodes"></g>
+        </svg></div>
+        <div id="rings"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;" id="fedcard">
+        <h2>Bankalar-arası federasyon</h2>
+        <p style="color:var(--muted);font-size:13px;margin:0 0 4px;">Her banka yalnız kendi hesaplarını görür. Alıcı bacak (Bank-B) tek başına bakınca masum görünür. Gizlilik-korumalı sinyal paylaşımıyla yakalanır.</p>
+        <button class="btn" onclick="runFederated()">Federasyon simülasyonunu çalıştır</button>
+        <div id="fedout"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BANDVAR={"TEMİZ":"var(--clean)","İZLE":"var(--watch)","KATIR":"var(--mule)"};
+let current=null, currentData=null;
+
+async function j(u,o){const r=await fetch(u,o);return r.json();}
+
+async function boot(){
+  try{await j("/api/health");document.getElementById("d-api").classList.add("on");}catch(e){}
+  const d=await j("/api/scenarios");const box=document.getElementById("scenarios");box.innerHTML="";
+  d.scenarios.forEach(s=>{
+    const b=document.createElement("button");b.className="scn";b.dataset.id=s.id;
+    b.innerHTML=`<div class="t">${s.label}</div><div class="s">${s.type}</div>`;
+    b.onclick=()=>loadScenario(s.id);box.appendChild(b);
+  });
+  loadScenario("ring");
+}
+
+function bankStroke(bank){return bank==="BANK-B"?"var(--bankB)":(bank==="DIŞ"?"#b6c2d2":"var(--accent)");}
+
+async function loadScenario(id){
+  current=id;
+  document.querySelectorAll(".scn").forEach(e=>e.classList.toggle("active",e.dataset.id===id));
+  const data=await j("/api/scenario/"+id,{method:"POST"});
+  currentData=data;
+  document.getElementById("gtitle").textContent="Ağ grafiği · "+data.scenario.label;
+  drawGraph(data);
+  // rings
+  const rw=document.getElementById("rings");
+  if(data.rings && data.rings.length){
+    rw.innerHTML=data.rings.map(r=>`<div class="ringbadge">⚠ Katır halkası tespit edildi (${r.length} hesap): ${r.join(" · ")}</div>`).join("");
+  }else{rw.innerHTML=`<div class="ringbadge" style="color:var(--clean);background:var(--clean-bg);border-color:var(--clean-bd)">✓ Katır halkası tespit edilmedi</div>`;}
+  // federated kartı yalnız xbank'ta
+  document.getElementById("fedcard").style.display = (id==="xbank")?"block":"none";
+  document.getElementById("fedout").innerHTML="";
+  // detay sıfırla, ilk katır varsa göster
+  const firstMule=data.nodes.find(n=>n.band==="KATIR")||data.nodes.find(n=>n.band==="İZLE");
+  if(firstMule) showDetail(firstMule.id); else document.getElementById("detail").innerHTML='<div class="empty">Grafikten bir düğüme tıkla → gerekçe burada.</div>';
+}
+
+function drawGraph(data){
+  const W=1000,H=560,pad=60;
+  const nx=x=>pad+x*(W-2*pad), ny=y=>pad+y*(H-2*pad);
+  const pos={};data.nodes.forEach(n=>pos[n.id]={x:nx(n.x),y:ny(n.y)});
+  const eg=document.getElementById("edges");eg.innerHTML="";
+  data.edges.forEach(e=>{
+    const a=pos[e.src],b=pos[e.dst];if(!a||!b)return;
+    // kenarı düğüm yarıçapı kadar kısalt (ok görünsün)
+    const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,r=20;
+    eg.insertAdjacentHTML("beforeend",
+      `<line class="edge" x1="${(a.x+ux*r).toFixed(1)}" y1="${(a.y+uy*r).toFixed(1)}" x2="${(b.x-ux*r).toFixed(1)}" y2="${(b.y-uy*r).toFixed(1)}" marker-end="url(#arrow)"/>`);
+  });
+  const ng=document.getElementById("nodes");ng.innerHTML="";
+  data.nodes.forEach(n=>{
+    const p=pos[n.id],col=BANDVAR[n.band],rr=13+Math.round(n.score/100*7);
+    ng.insertAdjacentHTML("beforeend",
+      `<g style="cursor:pointer" onclick="showDetail('${n.id}')">
+         <circle class="nodecircle" cx="${p.x}" cy="${p.y}" r="${rr}" fill="${col}" stroke="${bankStroke(n.bank)}" stroke-width="2.5"/>
+         <text class="node-lbl" x="${p.x}" y="${p.y+rr+15}" text-anchor="middle">${n.id}</text>
+       </g>`);
+  });
+}
+
+function showDetail(aid){
+  if(!currentData)return;
+  const sc=currentData.scores[aid];if(!sc)return;
+  const maxPts=Math.max.apply(null,sc.signals.map(s=>s.points).concat([1]));
+  const col=BANDVAR[sc.band];
+  const sigs=sc.signals.map(s=>{
+    const pct=Math.max(8,Math.round(s.points/maxPts*100));
+    return `<div class="sig"><div class="sig-top"><span class="lbl">${s.label}</span><span class="pts">+${s.points}</span></div>
+      <div class="sig-bar"><i style="width:${pct}%;background:${col}"></i></div><div class="det">${s.detail}</div></div>`;
+  }).join("");
+  document.getElementById("detail").innerHTML=`
+    <div class="head"><span class="aid">${aid}</span><span class="band-pill pill-${sc.band}">${sc.band} · ${sc.score}</span></div>
+    ${sigs||'<div class="det" style="color:var(--muted)">Risk sinyali yok — temiz hesap.</div>'}`;
+}
+
+async function runFederated(){
+  if(!current)return;
+  const d=await j("/api/federated/"+current,{method:"POST"});
+  const bB=d.banks["BANK-B"];
+  const chips=(arr)=>arr.length?arr.map(a=>`<span class="chip hit">${a}</span>`).join(""):`<span class="chip none">— yok —</span>`;
+  const catches=d.federated_only_catches.map(c=>c.account).join(", ");
+  document.getElementById("fedout").innerHTML=`
+    <div class="fed">
+      <div class="fedcol"><h4>Federasyon KAPALI · Bank-B</h4>${chips(bB.flagged_without_federation)}</div>
+      <div class="fedcol"><h4>Federasyon AÇIK · Bank-B</h4>${chips(bB.flagged_with_federation)}</div>
+    </div>
+    ${catches?`<div class="catch">Yalnız federasyonla yakalanan: <b>${catches}</b>. Bank-B bu alıcı bacağını tek başına göremiyordu; Bank-A'nın gizlilik-korumalı sinyaliyle işaretlendi.</div>`:""}`;
+}
+
+boot();
+</script>
+</body>
+</html>
