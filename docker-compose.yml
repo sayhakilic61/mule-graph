@@ -4,7 +4,7 @@
 #   * Yalnızca DASHBOARD host'a açılır  ->  ${HOST_PORT:-8093}:8000
 #   * network_mode: host YOK. Ayrı, izole bir bridge ağı kullanılır.
 #   * Ağ subnet'i NAS incelemesiyle boş olduğu DOĞRULANMIŞ bir bloğa sabitlenir
-#     (172.30.0.0/24) -> mevcut container ağlarınla, k3s (10.42.x), LAN (192.168.10.x)
+#     (172.30.0.0/24) -> mevcut container ağlarınla, k3s, ev ağı
 #     ve scam-shield (172.29.x) ile çakışma imkânsız.
 #   * İsimler "mule-graph-*" öneki -> mevcut container'larla ad çakışması olmaz.
 #   * Tek container (akış/redis yok) -> yüzey minimum. DNS (53) portuna dokunulmaz.
