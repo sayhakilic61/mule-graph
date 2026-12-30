@@ -10,8 +10,8 @@ if command -v docker >/dev/null 2>&1; then
   SUBNET=$(docker network inspect mule-graph-net -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || echo "")
   if [ -n "${SUBNET}" ]; then
     echo "Container subnet'i: ${SUBNET}"
-    if echo "${SUBNET}" | grep -qE '^192\.168\.10\.'; then fail "Subnet LAN ile ÇAKIŞIYOR! 'docker compose down' yap, bana yaz."
-    else ok "Subnet LAN 192.168.10.0/24 ile çakışmıyor."; fi
+    if echo "${SUBNET}" | grep -qE '^192\.168\.'; then fail "Subnet LAN ile ÇAKIŞIYOR! 'docker compose down' yap, bana yaz."
+    else ok "Subnet ev ağıyla (192.168.x.x) çakışmıyor."; fi
     if command -v ip >/dev/null 2>&1; then
       PREFIX=$(echo "${SUBNET}" | cut -d. -f1-2)
       if ip -o -4 addr show 2>/dev/null | grep -vE 'docker|br-|veth|flannel|cni|mule-graph' | grep -q " ${PREFIX}\."; then
@@ -26,5 +26,5 @@ if command -v docker >/dev/null 2>&1; then
   [ "$ST" = "running" ] && ok "mule-graph-api çalışıyor." || fail "mule-graph-api durumu: $ST"
 fi
 echo
-echo "Dashboard:  http://192.168.10.103:${HOST_PORT:-8093}"
+echo "Dashboard:  http://<NAS-IP>:${HOST_PORT:-8093}"
 echo "Bitince ekran görüntüsü at."
